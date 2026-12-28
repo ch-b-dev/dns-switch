@@ -1,0 +1,268 @@
+package com.boufnar.dnsswitch.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.boufnar.dnsswitch.HomeState
+import com.boufnar.dnsswitch.R
+import com.boufnar.dnsswitch.data.Provider
+import com.boufnar.dnsswitch.dns.DnsMode
+import kotlinx.coroutines.flow.Flow
+
+/** Marks the editor as open for a new provider. Real ids are never empty. */
+private const val NEW_PROVIDER = ""
+
+@Composable
+fun HomeScreen(
+    state: HomeState,
+    messages: Flow<Int>,
+    onSwitch: (Boolean) -> Unit,
+    onSelect: (Provider) -> Unit,
+    onSave: (id: String?, name: String, hostname: String) -> Unit,
+    onDelete: (Provider) -> Unit,
+    onCycleChange: (Boolean) -> Unit,
+    onAddTile: (() -> Unit)?
+) {
+    val preferences = state.preferences
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(messages, resources) {
+        messages.collect { snackbar.showSnackbar(resources.getString(it)) }
+    }
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(insets)
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            StatusCard(state, onSwitch)
+
+            SectionTitle(stringResource(R.string.providers))
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+                Column(Modifier.selectableGroup()) {
+                    preferences.providers.forEachIndexed { index, provider ->
+                        if (index > 0) HorizontalDivider(Modifier.padding(start = 56.dp))
+                        ProviderRow(
+                            provider = provider,
+                            selected = provider.id == preferences.selected.id,
+                            onSelect = { onSelect(provider) },
+                            onEdit = { editingId = provider.id },
+                            onDelete = { deletingId = provider.id }
+                        )
+                    }
+                }
+            }
+            OutlinedButton(onClick = { editingId = NEW_PROVIDER }, modifier = Modifier.fillMaxWidth()) {
+                Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
+                Text(stringResource(R.string.add_custom), Modifier.padding(start = 8.dp))
+            }
+
+            SectionTitle(stringResource(R.string.tile_section))
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+                Row(
+                    modifier = Modifier
+                        .toggleable(preferences.cycleThroughAutomatic, role = Role.Switch, onValueChange = onCycleChange)
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(stringResource(R.string.cycle_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(if (preferences.cycleThroughAutomatic) R.string.cycle_on else R.string.cycle_off),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(checked = preferences.cycleThroughAutomatic, onCheckedChange = null)
+                }
+            }
+            if (onAddTile != null) {
+                OutlinedButton(onClick = onAddTile, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.add_tile))
+                }
+            } else {
+                Text(
+                    stringResource(R.string.add_tile_manually),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+    }
+
+    editingId?.let { id ->
+        ProviderDialog(
+            provider = preferences.customProviders.firstOrNull { it.id == id },
+            existing = preferences.providers,
+            onSave = { name, hostname ->
+                onSave(id.takeIf { it != NEW_PROVIDER }, name, hostname)
+                editingId = null
+            },
+            onDismiss = { editingId = null }
+        )
+    }
+
+    preferences.customProviders.firstOrNull { it.id == deletingId }?.let { provider ->
+        AlertDialog(
+            onDismissRequest = { deletingId = null },
+            title = { Text(stringResource(R.string.delete_title, provider.name)) },
+            text = if (provider.id == preferences.selected.id) {
+                { Text(stringResource(R.string.delete_selected)) }
+            } else {
+                null
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDelete(provider)
+                    deletingId = null
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingId = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun StatusCard(state: HomeState, onSwitch: (Boolean) -> Unit) {
+    val on = state.dns?.mode == DnsMode.ON
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        color = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (on) colors.onPrimaryContainer else colors.onSurface,
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        Row(
+            modifier = Modifier
+                .toggleable(on, role = Role.Switch, onValueChange = onSwitch)
+                .padding(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(stringResource(R.string.tile_label), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(
+                        when (state.dns?.mode) {
+                            DnsMode.ON -> R.string.status_on
+                            DnsMode.OFF -> R.string.status_off
+                            DnsMode.AUTOMATIC -> R.string.status_automatic
+                            null -> R.string.status_unknown
+                        }
+                    ),
+                    style = MaterialTheme.typography.displaySmall
+                )
+                Text(
+                    when (state.dns?.mode) {
+                        DnsMode.ON -> state.dns.hostname ?: stringResource(R.string.detail_no_hostname)
+                        DnsMode.OFF -> stringResource(R.string.detail_off)
+                        DnsMode.AUTOMATIC -> stringResource(R.string.detail_automatic)
+                        null -> stringResource(R.string.detail_unknown)
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Switch(checked = on, onCheckedChange = null)
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp).semantics { heading() }
+    )
+}
+
+@Composable
+private fun ProviderRow(
+    provider: Provider,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected, role = Role.RadioButton, onClick = onSelect)
+            .heightIn(min = 64.dp)
+            .padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f).padding(start = 16.dp, top = 10.dp, bottom = 10.dp)) {
+            Text(
+                provider.name,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (provider.name != provider.hostname) {
+                Text(
+                    provider.hostname,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (provider.custom) {
+            IconButton(onClick = onEdit) {
+                Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_named, provider.name))
+            }
+            IconButton(onClick = onDelete) {
+                Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete_named, provider.name))
+            }
+        }
+    }
+}

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DNS Switch</string>
+
+    <string name="tile_label">Private DNS</string>
+    <string name="tile_label_with_status">Private DNS: %1$s</string>
+    <string name="tile_setup_needed">Setup needed</string>
+
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="status_automatic">Automatic</string>
+    <string name="status_unknown">Unknown</string>
+    <string name="detail_off">Your DNS requests aren’t encrypted</string>
+    <string name="detail_automatic">Encrypted when your network supports it</string>
+    <string name="detail_unknown">This phone doesn’t share its Private DNS setting</string>
+    <string name="detail_no_hostname">No hostname is set</string>
+
+    <string name="providers">Provider</string>
+    <string name="add_custom">Add custom provider</string>
+    <string name="add_title">Add provider</string>
+    <string name="edit_title">Edit provider</string>
+    <string name="edit_named">Edit %1$s</string>
+    <string name="delete_named">Delete %1$s</string>
+    <string name="delete_title">Delete %1$s?</string>
+    <string name="delete_selected">This provider is selected. Cloudflare will be selected instead.</string>
+    <string name="hostname">Hostname</string>
+    <string name="name_optional">Name (optional)</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="tile_section">Quick Settings tile</string>
+    <string name="cycle_title">Include Automatic</string>
+    <string name="cycle_on">A tap goes from Off to Automatic to On</string>
+    <string name="cycle_off">A tap switches between Off and On</string>
+    <string name="add_tile">Add tile to Quick Settings</string>
+    <string name="add_tile_manually">To add the tile, open Quick Settings, tap the pencil and drag Private DNS into your tiles.</string>
+    <string name="tile_added">Tile added</string>
+    <string name="tile_already_added">The tile is already in Quick Settings</string>
+    <string name="tile_add_failed">Couldn’t add the tile. Add it from the Quick Settings editor.</string>
+
+    <string name="setup_title">One-time setup</string>
+    <string name="setup_intro">Android only lets apps change Private DNS after you allow it from a computer. You do this once.</string>
+    <string name="setup_step_debugging">On this phone, open Settings &gt; About phone and tap Build number 7 times. Then turn on USB debugging in Developer options.</string>
+    <string name="setup_step_connect">Connect the phone to a computer that has adb (Android platform-tools) and accept the prompt on the phone.</string>
+    <string name="setup_step_command">Run this command on the computer:</string>
+    <string name="copy_command">Copy command</string>
+    <string name="command_copied">Command copied</string>
+    <string name="setup_waiting">Waiting for permission. This screen closes by itself.</string>
+    <string name="setup_help">If you see a SecurityException on a Xiaomi, Redmi or POCO phone, also turn on USB debugging (Security settings) in Developer options. You can turn USB debugging off again after setup.</string>
+
+    <string name="error_refused">Android refused the change. Private DNS may be locked by your organization.</string>
+    <string name="error_empty">Enter a hostname</string>
+    <string name="error_url">Enter only the hostname, without https:// or a path</string>
+    <string name="error_ip">Private DNS needs a hostname, not an IP address</string>
+    <string name="error_too_long">This hostname is too long</string>
+    <string name="error_malformed">Enter a valid hostname, such as dns.example.com</string>
+    <string name="error_duplicate">This hostname is already in the list</string>
+</resources>

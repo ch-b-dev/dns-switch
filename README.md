@@ -1,0 +1,77 @@
+# DNS Switch
+
+Turn Android's Private DNS on and off from a Quick Settings tile.
+
+No root, no VPN, no ads, no analytics. The app doesn't have the internet permission, so it can't send anything anywhere.
+
+<p>
+  <img src="docs/home.png" width="24%" alt="Home screen with the main switch and the provider list">
+  <img src="docs/tile.png" width="24%" alt="Private DNS tile in Quick Settings, active with Cloudflare">
+  <img src="docs/setup.png" width="24%" alt="Setup screen with the adb command">
+  <img src="docs/dark.png" width="24%" alt="Home screen in the dark theme">
+</p>
+
+## Features
+
+- **Quick Settings tile:** tap to switch between Off and On, long press to open the app. The tile shows the current provider and follows changes made in the system settings.
+- **Locked phone:** the tile asks you to unlock before it changes anything.
+- **Providers:** Cloudflare, Google, Quad9 and AdGuard, plus your own hostnames.
+- **Automatic mode:** optionally, the tile can cycle through Off, Automatic and On.
+- **Light and dark themes**, with your wallpaper colours on Android 12 and later.
+
+Requires Android 9 or later.
+
+## Install
+
+1. Download the APK from the [latest release](https://github.com/ch-b-dev/dns-switch/releases/latest) and open it on your phone.
+2. Do the one-time setup below.
+
+## One-time setup
+
+Android only lets an app change Private DNS after you allow it from a computer.
+
+1. On the phone, open **Settings > About phone** and tap **Build number** 7 times. Then turn on **USB debugging** in **Developer options**.
+2. Install [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) on the computer, connect the phone and accept the prompt on the phone.
+3. Run this on the computer:
+
+   ```
+   adb shell pm grant com.boufnar.dnsswitch android.permission.WRITE_SECURE_SETTINGS
+   ```
+
+The app notices the permission by itself. It survives restarts and updates, but you need to repeat the command if you uninstall the app. You can turn USB debugging off afterwards.
+
+If the command fails with a `SecurityException` on a Xiaomi, Redmi or POCO phone, also turn on **USB debugging (Security settings)** in Developer options.
+
+## Add the tile
+
+On Android 13 and later, tap **Add tile to Quick Settings** in the app. On older versions, open Quick Settings, tap the pencil and drag **Private DNS** into your tiles.
+
+## If something doesn't work
+
+- **No internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
+- **"Android refused the change":** Private DNS may be locked by a work profile or device administrator.
+- **The tile says "Setup needed":** the permission is missing. Tap the tile to open the setup screen.
+
+## Build
+
+You need JDK 17 or later and the Android SDK with platform 37.2. Android Studio can install both.
+
+```
+git clone https://github.com/ch-b-dev/dns-switch.git
+cd dns-switch
+./gradlew assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/`. The debug build has its own package name, so its setup command uses `com.boufnar.dnsswitch.debug`. The setup screen always shows the right one.
+
+Run the tests and lint with:
+
+```
+./gradlew testDebugUnitTest lintDebug
+```
+
+To sign a release build, create `AndroidKeys/dns-switch/keystore.properties` in your home folder. The keys it needs are listed in `app/build.gradle.kts`.
+
+## How it works
+
+The app reads and writes two Android settings, `private_dns_mode` (`off`, `opportunistic` or `hostname`) and `private_dns_specifier` (the hostname). Android does the encrypted DNS itself. Your providers and preferences are stored only on the phone, with DataStore.
