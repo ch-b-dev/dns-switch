@@ -4,8 +4,10 @@ import android.app.Application
 import com.boufnar.dnsswitch.data.PreferenceStore
 import com.boufnar.dnsswitch.dns.DnsMode
 import com.boufnar.dnsswitch.dns.PrivateDns
+import com.boufnar.dnsswitch.dns.ServerCheck
 import com.boufnar.dnsswitch.dns.WriteResult
 import com.boufnar.dnsswitch.dns.nextMode
+import com.boufnar.dnsswitch.setup.ShizukuSetup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +19,8 @@ class DnsApp : Application() {
     /** Outlives the tile service, which Android can stop right after a tap. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     val dns by lazy { PrivateDns(this) }
+    val serverCheck by lazy { ServerCheck(this) }
+    val shizuku by lazy { ShizukuSetup(this) }
     val store by lazy { PreferenceStore(this) }
     private val writing = Mutex()
 

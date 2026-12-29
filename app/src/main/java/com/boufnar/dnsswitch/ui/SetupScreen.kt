@@ -18,31 +18,51 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.boufnar.dnsswitch.R
+import com.boufnar.dnsswitch.setup.ShizukuState
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 @Composable
-fun SetupScreen(packageName: String) {
+fun SetupScreen(
+    packageName: String,
+    shizuku: ShizukuState,
+    granting: Boolean,
+    messages: Flow<Int>,
+    onGrant: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onGetShizuku: () -> Unit
+) {
     val command = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copied = stringResource(R.string.command_copied)
+    val resources = LocalResources.current
+
+    LaunchedEffect(messages, resources) {
+        messages.collect { snackbar.showSnackbar(resources.getString(it)) }
+    }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
         Column(
@@ -58,6 +78,29 @@ fun SetupScreen(packageName: String) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Title(stringResource(R.string.shizuku_title))
+            Text(
+                stringResource(
+                    when (shizuku) {
+                        ShizukuState.READY -> R.string.shizuku_ready
+                        ShizukuState.NOT_RUNNING -> R.string.shizuku_not_running
+                        ShizukuState.NOT_INSTALLED -> R.string.shizuku_not_installed
+                    }
+                ),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            when (shizuku) {
+                ShizukuState.READY -> Button(onGrant, Modifier.fillMaxWidth(), enabled = !granting) {
+                    Text(stringResource(R.string.shizuku_allow))
+                }
+                ShizukuState.NOT_RUNNING -> OutlinedButton(onOpenShizuku, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.shizuku_open))
+                }
+                ShizukuState.NOT_INSTALLED -> OutlinedButton(onGetShizuku, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.shizuku_get))
+                }
+            }
+            Title(stringResource(R.string.computer_title))
             Step(1, stringResource(R.string.setup_step_debugging))
             Step(2, stringResource(R.string.setup_step_connect))
             Step(3, stringResource(R.string.setup_step_command))
@@ -104,6 +147,16 @@ fun SetupScreen(packageName: String) {
             )
         }
     }
+}
+
+@Composable
+private fun Title(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 8.dp).semantics { heading() }
+    )
 }
 
 @Composable

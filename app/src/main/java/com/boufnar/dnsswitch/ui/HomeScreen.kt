@@ -38,8 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,6 +53,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Marks the editor as open for a new provider. Real ids are never empty. */
 private const val NEW_PROVIDER = ""
+private const val AUTHOR = "ch-b-dev"
 
 @Composable
 fun HomeScreen(
@@ -61,6 +64,7 @@ fun HomeScreen(
     onSave: (id: String?, name: String, hostname: String) -> Unit,
     onDelete: (Provider) -> Unit,
     onCycleChange: (Boolean) -> Unit,
+    onSourceCode: () -> Unit,
     onAddTile: (() -> Unit)?
 ) {
     val preferences = state.preferences
@@ -82,6 +86,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatusCard(state, onSwitch)
+            if (state.noAnswer) NoAnswerCard(preferences.nameFor(state.dns?.hostname).orEmpty())
 
             SectionTitle(stringResource(R.string.providers))
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
@@ -133,6 +138,9 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
+            }
+            TextButton(onClick = onSourceCode, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text(stringResource(R.string.made_by, AUTHOR))
             }
         }
     }
@@ -210,6 +218,20 @@ private fun StatusCard(state: HomeState, onSwitch: (Boolean) -> Unit) {
                 )
             }
             Switch(checked = on, onCheckedChange = null)
+        }
+    }
+}
+
+@Composable
+private fun NoAnswerCard(provider: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.no_answer_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.no_answer_text, provider), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

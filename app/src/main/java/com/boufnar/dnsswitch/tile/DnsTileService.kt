@@ -26,9 +26,9 @@ class DnsTileService : TileService() {
     override fun onStartListening() {
         updates?.cancel()
         updates = app.scope.launch {
-            combine(app.dns.observe(), app.store.preferences, ::Pair).collect { (state, preferences) ->
-                show(state, preferences)
-            }
+            val failing = app.serverCheck.observe(app.dns.observe())
+            combine(app.dns.observe(), app.store.preferences, failing, ::Triple)
+                .collect { (state, preferences, noAnswer) -> show(state, preferences, noAnswer) }
         }
     }
 
@@ -73,13 +73,14 @@ class DnsTileService : TileService() {
         }
     }
 
-    private fun show(state: DnsState?, preferences: Preferences) {
+    private fun show(state: DnsState?, preferences: Preferences, noAnswer: Boolean) {
         val tile = qsTile ?: return
         val status = when {
             !app.dns.hasPermission() -> getString(R.string.tile_setup_needed)
             state == null -> getString(R.string.status_unknown)
             state.mode == DnsMode.OFF -> getString(R.string.status_off)
             state.mode == DnsMode.AUTOMATIC -> getString(R.string.status_automatic)
+            noAnswer -> getString(R.string.tile_no_answer)
             else -> preferences.nameFor(state.hostname) ?: getString(R.string.status_on)
         }
         val on = state?.mode == DnsMode.ON

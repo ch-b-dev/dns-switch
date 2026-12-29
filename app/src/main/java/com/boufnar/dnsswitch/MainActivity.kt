@@ -1,7 +1,9 @@
 package com.boufnar.dnsswitch
 
 import android.app.StatusBarManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -11,16 +13,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.boufnar.dnsswitch.setup.ShizukuSetup
 import com.boufnar.dnsswitch.tile.DnsTileService
 import com.boufnar.dnsswitch.ui.DnsTheme
 import com.boufnar.dnsswitch.ui.HomeScreen
 import com.boufnar.dnsswitch.ui.SetupScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private const val SOURCE_CODE = "https://github.com/ch-b-dev/dns-switch"
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
@@ -51,13 +57,32 @@ class MainActivity : ComponentActivity() {
                             onSave = viewModel::saveCustom,
                             onDelete = viewModel::deleteCustom,
                             onCycleChange = viewModel::setCycleThroughAutomatic,
+                            onSourceCode = { open(Intent(Intent.ACTION_VIEW, SOURCE_CODE.toUri())) },
                             onAddTile = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ::addTile else null
                         )
                     }
                 } else {
-                    SetupScreen(packageName)
+                    val shizuku by viewModel.shizuku.collectAsStateWithLifecycle()
+                    val granting by viewModel.granting.collectAsStateWithLifecycle()
+                    SetupScreen(
+                        packageName = packageName,
+                        shizuku = shizuku,
+                        granting = granting,
+                        messages = viewModel.messages,
+                        onGrant = viewModel::grantWithShizuku,
+                        onOpenShizuku = { viewModel.shizukuIntent()?.let(::open) },
+                        onGetShizuku = { open(Intent(Intent.ACTION_VIEW, ShizukuSetup.WEBSITE.toUri())) }
+                    )
                 }
             }
+        }
+    }
+
+    private fun open(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            viewModel.showMessage(R.string.no_browser)
         }
     }
 

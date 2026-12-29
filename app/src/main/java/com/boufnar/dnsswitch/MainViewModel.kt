@@ -1,6 +1,7 @@
 package com.boufnar.dnsswitch
 
 import android.app.Application
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +10,8 @@ import com.boufnar.dnsswitch.data.Provider
 import com.boufnar.dnsswitch.dns.DnsMode
 import com.boufnar.dnsswitch.dns.DnsState
 import com.boufnar.dnsswitch.dns.WriteResult
+import com.boufnar.dnsswitch.setup.GrantResult
+import com.boufnar.dnsswitch.setup.ShizukuState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,7 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-data class HomeState(val dns: DnsState?, val preferences: Preferences)
+/** [noAnswer] is true while Private DNS is on but nothing can be opened through it. */
+data class HomeState(val dns: DnsState?, val preferences: Preferences, val noAnswer: Boolean)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as DnsApp
@@ -29,14 +33,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val hasPermission: StateFlow<Boolean> = _hasPermission.asStateFlow()
 
     /** Null until the saved preferences are loaded. */
-    val home: StateFlow<HomeState?> = combine(app.dns.observe(), app.store.preferences, ::HomeState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val home: StateFlow<HomeState?> =
+        combine(app.dns.observe(), app.store.preferences, app.serverCheck.observe(app.dns.observe()), ::HomeState)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _shizuku = MutableStateFlow(ShizukuState.NOT_INSTALLED)
+    val shizuku: StateFlow<ShizukuState> = _shizuku.asStateFlow()
+
+    private val _granting = MutableStateFlow(false)
+    val granting: StateFlow<Boolean> = _granting.asStateFlow()
 
     private val _messages = Channel<Int>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     fun checkPermission() {
         _hasPermission.value = app.dns.hasPermission()
+        if (!_hasPermission.value) _shizuku.value = app.shizuku.state()
+    }
+
+    fun shizukuIntent(): Intent? = app.shizuku.launchIntent()
+
+    fun grantWithShizuku() {
+        if (_granting.value) return
+        _granting.value = true
+        viewModelScope.launch {
+            val result = app.shizuku.grant()
+            _granting.value = false
+            checkPermission()
+            if (!hasPermission.value) {
+                showMessage(if (result == GrantResult.DENIED) R.string.shizuku_denied else R.string.shizuku_failed)
+            }
+        }
     }
 
     fun showMessage(@StringRes message: Int) {

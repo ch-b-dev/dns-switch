@@ -22,8 +22,8 @@ android {
         applicationId = "com.boufnar.dnsswitch"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -58,6 +58,9 @@ android {
 
     buildFeatures {
         compose = true
+        // For Shizuku: the interface of GrantService, and the version it runs
+        aidl = true
+        buildConfig = true
     }
 }
 
@@ -72,6 +75,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
+
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     testImplementation("junit:junit:4.13.2")
     // Android's own org.json is only a stub in unit tests

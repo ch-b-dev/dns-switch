@@ -7,7 +7,7 @@ No root, no VPN, no ads, no analytics. The app doesn't have the internet permiss
 <p>
   <img src="docs/home.png" width="24%" alt="Home screen with the main switch and the provider list">
   <img src="docs/tile.png" width="24%" alt="Private DNS tile in Quick Settings, active with Cloudflare">
-  <img src="docs/setup.png" width="24%" alt="Setup screen with the adb command">
+  <img src="docs/setup.png" width="24%" alt="Setup screen with Shizuku and the adb command">
   <img src="docs/dark.png" width="24%" alt="Home screen in the dark theme">
 </p>
 
@@ -16,6 +16,7 @@ No root, no VPN, no ads, no analytics. The app doesn't have the internet permiss
 - **Quick Settings tile:** tap to switch between Off and On, long press to open the app. The tile shows the current provider and follows changes made in the system settings.
 - **Locked phone:** the tile asks you to unlock before it changes anything.
 - **Providers:** Cloudflare, Google, Quad9 and AdGuard, plus your own hostnames.
+- **Warning:** the app and the tile tell you when Private DNS is on but Android can't reach the internet through it.
 - **Automatic mode:** optionally, the tile can cycle through Off, Automatic and On.
 - **Light and dark themes**, with your wallpaper colours on Android 12 and later.
 
@@ -28,7 +29,16 @@ Requires Android 9 or later.
 
 ## One-time setup
 
-Android only lets an app change Private DNS after you allow it from a computer.
+Android only lets an app change Private DNS after you allow it. You do this once, in one of two ways. The app shows both on its setup screen.
+
+### With Shizuku, no computer needed
+
+1. Install [Shizuku](https://shizuku.rikka.app/) and start it. Its own guide explains how. Without a computer, this needs Android 11 or later.
+2. Open DNS Switch, tap **Allow with Shizuku** and allow it.
+
+DNS Switch uses Shizuku only for this step, so you can remove Shizuku afterwards.
+
+### With a computer
 
 1. On the phone, open **Settings > About phone** and tap **Build number** 7 times. Then turn on **USB debugging** in **Developer options**.
 2. Install [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) on the computer, connect the phone and accept the prompt on the phone.
@@ -38,7 +48,7 @@ Android only lets an app change Private DNS after you allow it from a computer.
    adb shell pm grant com.boufnar.dnsswitch android.permission.WRITE_SECURE_SETTINGS
    ```
 
-The app notices the permission by itself. It survives restarts and updates, but you need to repeat the command if you uninstall the app. You can turn USB debugging off afterwards.
+The app notices the permission by itself. It survives restarts and updates, but you need to repeat the setup if you uninstall the app. You can turn USB debugging off afterwards.
 
 If the command fails with a `SecurityException` on a Xiaomi, Redmi or POCO phone, also turn on **USB debugging (Security settings)** in Developer options.
 
@@ -48,7 +58,7 @@ On Android 13 and later, tap **Add tile to Quick Settings** in the app. On older
 
 ## If something doesn't work
 
-- **No internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
+- **"No answer" on the tile, or no internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
 - **"Android refused the change":** Private DNS may be locked by a work profile or device administrator.
 - **The tile says "Setup needed":** the permission is missing. Tap the tile to open the setup screen.
 
@@ -72,6 +82,16 @@ Run the tests and lint with:
 
 To sign a release build, create `AndroidKeys/dns-switch/keystore.properties` in your home folder. The keys it needs are listed in `app/build.gradle.kts`.
 
+## Permissions
+
+- `WRITE_SECURE_SETTINGS` changes the Private DNS setting. You give it in the one-time setup.
+- `ACCESS_NETWORK_STATE` tells the app whether the network works, for the warning. It doesn't give internet access.
+- `moe.shizuku.manager.permission.API_V23` comes with the Shizuku library and lets the app ask Shizuku for the permission above.
+
 ## How it works
 
 The app reads and writes two Android settings, `private_dns_mode` (`off`, `opportunistic` or `hostname`) and `private_dns_specifier` (the hostname). Android does the encrypted DNS itself. Your providers and preferences are stored only on the phone, with DataStore.
+
+## Author
+
+Made by [ch-b-dev](https://github.com/ch-b-dev).

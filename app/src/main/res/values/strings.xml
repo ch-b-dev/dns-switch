@@ -6,6 +6,8 @@
     <string name="tile_label_with_status">Private DNS: %1$s</string>
     <string name="tile_setup_needed">Setup needed</string>
 
+    <string name="tile_no_answer">No answer</string>
+
     <string name="status_on">On</string>
     <string name="status_off">Off</string>
     <string name="status_automatic">Automatic</string>
@@ -14,6 +16,11 @@
     <string name="detail_automatic">Encrypted when your network supports it</string>
     <string name="detail_unknown">This phone doesn’t share its Private DNS setting</string>
     <string name="detail_no_hostname">No hostname is set</string>
+
+    <string name="no_answer_title">Sites may not open</string>
+    <string name="no_answer_text">Android can’t reach the internet through %1$s. Try another provider or switch Private DNS off. If that doesn’t help, the network itself has a problem.</string>
+    <string name="made_by">Made by %1$s</string>
+    <string name="no_browser">No app on this phone can open this link</string>
 
     <string name="providers">Provider</string>
     <string name="add_custom">Add custom provider</string>
@@ -40,7 +47,17 @@
     <string name="tile_add_failed">Couldn’t add the tile. Add it from the Quick Settings editor.</string>
 
     <string name="setup_title">One-time setup</string>
-    <string name="setup_intro">Android only lets apps change Private DNS after you allow it from a computer. You do this once.</string>
+    <string name="setup_intro">Android only lets apps change Private DNS after you allow it. You do this once, with one of these two ways.</string>
+    <string name="shizuku_title">With Shizuku, no computer needed</string>
+    <string name="shizuku_ready">Shizuku is running. Tap the button and allow DNS Switch.</string>
+    <string name="shizuku_not_running">Shizuku is installed but not running. Open it, start it, then come back here.</string>
+    <string name="shizuku_not_installed">Shizuku is a free app that can give this permission. Install it, start it, then come back here.</string>
+    <string name="shizuku_allow">Allow with Shizuku</string>
+    <string name="shizuku_open">Open Shizuku</string>
+    <string name="shizuku_get">Get Shizuku</string>
+    <string name="shizuku_denied">Shizuku didn’t allow it. You can change that in the Shizuku app under authorized apps.</string>
+    <string name="shizuku_failed">Shizuku couldn’t give the permission. Restart Shizuku or use a computer.</string>
+    <string name="computer_title">With a computer</string>
     <string name="setup_step_debugging">On this phone, open Settings &gt; About phone and tap Build number 7 times. Then turn on USB debugging in Developer options.</string>
     <string name="setup_step_connect">Connect the phone to a computer that has adb (Android platform-tools) and accept the prompt on the phone.</string>
     <string name="setup_step_command">Run this command on the computer:</string>
