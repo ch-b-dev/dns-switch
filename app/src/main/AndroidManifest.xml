@@ -6,8 +6,12 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-    <!-- Only tells whether the network works. This is not the internet permission. -->
+    <!-- Tells whether the network works, and lets the update wait for Wi-Fi -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Only for updates from GitHub -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
@@ -75,6 +79,15 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/app_watch_service" />
         </service>
+
+        <service
+            android:name=".update.UpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".update.InstallReceiver"
+            android:exported="false" />
 
         <!-- Shizuku connects here. The permission keeps other apps out. -->
         <provider

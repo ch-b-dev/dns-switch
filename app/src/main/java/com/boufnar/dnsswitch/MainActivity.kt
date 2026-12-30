@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
                         onBack = { choosingApps = false }
                     )
                 } else if (hasPermission) {
+                    val update by viewModel.update.collectAsStateWithLifecycle()
                     home?.let { state ->
                         HomeScreen(
                             state = state,
@@ -89,6 +90,9 @@ class MainActivity : ComponentActivity() {
                             onCycleChange = viewModel::setCycleThroughAutomatic,
                             canWatch = canWatch,
                             onChooseApps = { choosingApps = true },
+                            update = update,
+                            onUpdate = viewModel::update,
+                            onAutoUpdateChange = viewModel::setAutoUpdate,
                             onSourceCode = { open(Intent(Intent.ACTION_VIEW, SOURCE_CODE.toUri())) },
                             onAddTile = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ::addTile else null
                         )

@@ -25,6 +25,21 @@
     <string name="source_code">Source code</string>
     <string name="no_browser">No app on this phone can open this link</string>
 
+    <string name="updates">Updates</string>
+    <string name="update">Update</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_text">DNS Switch closes while it updates. If Android asks, allow it to install apps.</string>
+    <string name="update_failed">The update didn’t work. Check your connection and try again.</string>
+    <string name="update_auto">Update automatically</string>
+    <string name="update_auto_text">Looks for new versions on GitHub. Android 12 and later can install them while you don’t use the phone.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_to">Update to %1$s</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">You have the latest version</string>
+    <string name="update_check_failed">Couldn’t check for updates</string>
+    <string name="update_downloading">Downloading: %1$d%%</string>
+    <string name="update_installing">Installing…</string>
+
     <string name="providers">Provider</string>
     <string name="add_custom">Add custom provider</string>
     <string name="add_title">Add provider</string>

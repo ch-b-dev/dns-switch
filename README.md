@@ -2,7 +2,7 @@
 
 Turn Android's Private DNS on and off from a Quick Settings tile.
 
-No root, no VPN, no ads, no analytics. The app doesn't have the internet permission, so it can't send anything anywhere.
+No root, no VPN, no ads, no analytics. The app uses the internet only to get its own updates from GitHub, and you can turn automatic updates off.
 
 <p>
   <img src="docs/home.png" width="24%" alt="Home screen with the main switch and the provider list">
@@ -20,6 +20,7 @@ No root, no VPN, no ads, no analytics. The app doesn't have the internet permiss
 - **Off in chosen apps:** optionally, Private DNS switches off while a chosen app is open and back on when you leave it. Useful for games that give rewards for watching ads.
 - **Warning:** the app and the tile tell you when Private DNS is on but Android can't reach the internet through it.
 - **Automatic mode:** optionally, the tile can cycle through Off, Automatic and On.
+- **Updates:** the app finds new versions by itself and installs them from this page.
 - **Light and dark themes**, with the same look as [Cactus](https://github.com/ch-b-dev/cactus).
 
 Requires Android 9 or later.
@@ -67,6 +68,16 @@ If Android 13 or later says "Restricted setting", open the app info of DNS Switc
 
 Private DNS is one setting for the whole phone, so apps in the background use the same state while a chosen app is open. If you switch Private DNS with the tile inside a chosen app, your choice stays.
 
+## Updates
+
+DNS Switch looks for a new version on GitHub when you open it, and shows an **Update** button when there is one. The first time, Android asks you to allow DNS Switch to install apps.
+
+On Android 12 and later, once that is allowed, new versions also install by themselves about once a day, while the phone is on Wi-Fi and not in use. Android can still ask you to confirm an update on some phones.
+
+Before installing, the app compares the APK with the checksum from GitHub. Android only accepts an update signed with the same key as the installed app.
+
+To stop this, turn off **Update automatically**. The app then goes online only when you tap **Check for updates** or **Update**.
+
 ## If something doesn't work
 
 - **"No answer" or a "!" on the tile, or no internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
@@ -96,7 +107,9 @@ To sign a release build, create `AndroidKeys/dns-switch/keystore.properties` in 
 ## Permissions
 
 - `WRITE_SECURE_SETTINGS` changes the Private DNS setting. You give it in the one-time setup.
-- `ACCESS_NETWORK_STATE` tells the app whether the network works, for the warning. It doesn't give internet access.
+- `ACCESS_NETWORK_STATE` tells the app whether the network works, for the warning, and lets automatic updates wait for Wi-Fi.
+- `INTERNET` is only for updates. The app connects to GitHub and to nothing else. GitHub sees your IP address, as with any download, but the app sends nothing about you or your phone.
+- `REQUEST_INSTALL_PACKAGES` and `UPDATE_PACKAGES_WITHOUT_USER_ACTION` let the app install its own updates.
 - The accessibility service is optional and off until you allow it. It only notices which app is open, for **Off in chosen apps**. It can't retrieve the content of the screen, and nothing about the apps you open is saved or sent.
 - `moe.shizuku.manager.permission.API_V23` comes with the Shizuku library and lets the app ask Shizuku for the permission above.
 

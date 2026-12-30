@@ -24,7 +24,8 @@ class PreferenceStore(private val context: Context) {
             selectedId = stored[SELECTED] ?: Preferences().selectedId,
             cycleThroughAutomatic = stored[CYCLE] ?: false,
             offInApps = stored[OFF_IN_APPS] ?: emptySet(),
-            pausedHostname = stored[PAUSED]
+            pausedHostname = stored[PAUSED],
+            autoUpdate = stored[AUTO_UPDATE] ?: true
         )
     }
 
@@ -36,6 +37,10 @@ class PreferenceStore(private val context: Context) {
 
     suspend fun setCycleThroughAutomatic(enabled: Boolean) {
         context.dataStore.edit { it[CYCLE] = enabled }
+    }
+
+    suspend fun setAutoUpdate(enabled: Boolean) {
+        context.dataStore.edit { it[AUTO_UPDATE] = enabled }
     }
 
     suspend fun setOffInApp(packageName: String, off: Boolean) {
@@ -77,5 +82,6 @@ class PreferenceStore(private val context: Context) {
         val CYCLE = booleanPreferencesKey("cycle_through_automatic")
         val OFF_IN_APPS = stringSetPreferencesKey("off_in_apps")
         val PAUSED = stringPreferencesKey("paused_hostname")
+        val AUTO_UPDATE = booleanPreferencesKey("auto_update")
     }
 }

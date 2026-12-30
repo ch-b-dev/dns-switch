@@ -8,9 +8,12 @@ import com.boufnar.dnsswitch.dns.ServerCheck
 import com.boufnar.dnsswitch.dns.WriteResult
 import com.boufnar.dnsswitch.dns.nextMode
 import com.boufnar.dnsswitch.setup.ShizukuSetup
+import com.boufnar.dnsswitch.update.UpdateJob
+import com.boufnar.dnsswitch.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -22,7 +25,13 @@ class DnsApp : Application() {
     val serverCheck by lazy { ServerCheck(this) }
     val shizuku by lazy { ShizukuSetup(this) }
     val store by lazy { PreferenceStore(this) }
+    val updater by lazy { Updater(this) }
     private val writing = Mutex()
+
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch { UpdateJob.schedule(this@DnsApp, store.current().autoUpdate) }
+    }
 
     suspend fun setMode(mode: DnsMode): WriteResult = writing.withLock {
         forgetPause()

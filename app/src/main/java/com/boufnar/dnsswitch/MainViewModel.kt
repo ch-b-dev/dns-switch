@@ -15,6 +15,8 @@ import com.boufnar.dnsswitch.dns.DnsState
 import com.boufnar.dnsswitch.dns.WriteResult
 import com.boufnar.dnsswitch.setup.GrantResult
 import com.boufnar.dnsswitch.setup.ShizukuState
+import com.boufnar.dnsswitch.update.UpdateJob
+import com.boufnar.dnsswitch.update.UpdateState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,12 +56,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _canWatch = MutableStateFlow(installedApps.canWatch())
     val canWatch: StateFlow<Boolean> = _canWatch.asStateFlow()
 
+    val update: StateFlow<UpdateState> = app.updater.state
+
     private val _messages = Channel<Int>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     init {
         // Whoever sees this app has left the chosen one, even if the accessibility service was stopped
         app.scope.launch { app.endPause() }
+        viewModelScope.launch { if (app.store.current().autoUpdate) app.updater.check() }
     }
 
     fun loadApps() {
@@ -124,6 +129,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setCycleThroughAutomatic(enabled: Boolean) {
         viewModelScope.launch { app.store.setCycleThroughAutomatic(enabled) }
+    }
+
+    fun setAutoUpdate(enabled: Boolean) {
+        viewModelScope.launch {
+            app.store.setAutoUpdate(enabled)
+            UpdateJob.schedule(app, enabled)
+        }
+    }
+
+    /** Installs the update if there is one, otherwise looks for one. Goes on when the screen is closed. */
+    fun update() {
+        app.scope.launch {
+            if (update.value is UpdateState.Available) app.updater.install(silent = false) else app.updater.check()
+        }
     }
 
     private fun change(action: suspend () -> WriteResult) {

@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.transformLatest
 
 /**
- * Notices when sites can't open because the Private DNS server doesn't answer. The app has no internet
- * permission to ask the server itself, so it relies on the check Android makes on every network.
+ * Notices when sites can't open because the Private DNS server doesn't answer. The app doesn't
+ * ask the server itself. It relies on the check Android makes on every network.
  */
 class ServerCheck(context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)

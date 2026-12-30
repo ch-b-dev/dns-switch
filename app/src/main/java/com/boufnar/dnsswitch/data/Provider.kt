@@ -20,7 +20,8 @@ data class Preferences(
     /** Package names of the apps that Private DNS is switched off for. */
     val offInApps: Set<String> = emptySet(),
     /** The hostname to go back to, while Private DNS is off because of an app. */
-    val pausedHostname: String? = null
+    val pausedHostname: String? = null,
+    val autoUpdate: Boolean = true
 ) {
     val providers: List<Provider> get() = BUILT_IN_PROVIDERS + customProviders
 

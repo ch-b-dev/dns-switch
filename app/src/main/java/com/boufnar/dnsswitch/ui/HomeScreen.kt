@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,7 @@ import com.boufnar.dnsswitch.R
 import com.boufnar.dnsswitch.data.Provider
 import com.boufnar.dnsswitch.dns.DnsMode
 import com.boufnar.dnsswitch.tile.tileIcon
+import com.boufnar.dnsswitch.update.UpdateState
 import kotlinx.coroutines.flow.Flow
 
 /** Marks the editor as open for a new provider. Real ids are never empty. */
@@ -72,6 +74,9 @@ fun HomeScreen(
     onCycleChange: (Boolean) -> Unit,
     canWatch: Boolean,
     onChooseApps: () -> Unit,
+    update: UpdateState,
+    onUpdate: () -> Unit,
+    onAutoUpdateChange: (Boolean) -> Unit,
     onSourceCode: () -> Unit,
     onAddTile: (() -> Unit)?
 ) {
@@ -94,6 +99,7 @@ fun HomeScreen(
         ) {
             TopBar(stringResource(R.string.app_name))
             StatusCard(state, onSwitch)
+            UpdateCard(update, onUpdate)
             if (state.noAnswer) NoAnswerCard(preferences.nameFor(state.dns?.hostname).orEmpty())
 
             Group(stringResource(R.string.providers)) {
@@ -141,6 +147,31 @@ fun HomeScreen(
                 } else {
                     GroupItem(R.drawable.ic_add_tile, stringResource(R.string.add_tile), stringResource(R.string.add_tile_manually))
                 }
+            }
+
+            Group(stringResource(R.string.updates)) {
+                GroupItem(
+                    R.drawable.ic_update, stringResource(R.string.update_auto), stringResource(R.string.update_auto_text),
+                    Modifier.toggleable(preferences.autoUpdate, role = Role.Switch, onValueChange = onAutoUpdateChange)
+                ) { Switch(checked = preferences.autoUpdate, onCheckedChange = null) }
+                val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Installing
+                GroupItem(
+                    R.drawable.ic_open,
+                    if (update is UpdateState.Available) {
+                        stringResource(R.string.update_to, update.release.version)
+                    } else {
+                        stringResource(R.string.update_check)
+                    },
+                    when (update) {
+                        UpdateState.Idle, is UpdateState.Available -> null
+                        UpdateState.Checking -> stringResource(R.string.update_checking)
+                        UpdateState.UpToDate -> stringResource(R.string.update_none)
+                        UpdateState.CheckFailed -> stringResource(R.string.update_check_failed)
+                        is UpdateState.Downloading -> stringResource(R.string.update_downloading, update.percent)
+                        is UpdateState.Installing -> stringResource(R.string.update_installing)
+                    },
+                    Modifier.clickable(enabled = !busy, role = Role.Button, onClick = onUpdate)
+                )
             }
 
             Group(stringResource(R.string.about)) {
@@ -256,6 +287,39 @@ private fun StatusCard(state: HomeState, onSwitch: (Boolean) -> Unit) {
                 )
             }
             Switch(checked = on, onCheckedChange = null)
+        }
+    }
+}
+
+/** Stays in place while the update is downloaded, so the rows below don't jump. */
+@Composable
+private fun UpdateCard(update: UpdateState, onUpdate: () -> Unit) {
+    val release = when (update) {
+        is UpdateState.Available -> update.release
+        is UpdateState.Downloading -> update.release
+        is UpdateState.Installing -> update.release
+        else -> return
+    }
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp).fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.update_available, release.version), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (update is UpdateState.Available && update.failed) R.string.update_failed else R.string.update_text),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Button(onClick = onUpdate, enabled = update is UpdateState.Available) {
+                Text(
+                    when (update) {
+                        is UpdateState.Downloading -> stringResource(R.string.update_downloading, update.percent)
+                        is UpdateState.Installing -> stringResource(R.string.update_installing)
+                        else -> stringResource(R.string.update)
+                    }
+                )
+            }
         }
     }
 }
