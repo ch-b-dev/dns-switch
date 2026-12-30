@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -69,6 +70,8 @@ fun HomeScreen(
     onSave: (id: String?, name: String, hostname: String) -> Unit,
     onDelete: (Provider) -> Unit,
     onCycleChange: (Boolean) -> Unit,
+    canWatch: Boolean,
+    onChooseApps: () -> Unit,
     onSourceCode: () -> Unit,
     onAddTile: (() -> Unit)?
 ) {
@@ -108,6 +111,19 @@ fun HomeScreen(
                 GroupItem(
                     R.drawable.ic_add, stringResource(R.string.add_custom), null,
                     Modifier.clickable(role = Role.Button) { editingId = NEW_PROVIDER }
+                )
+            }
+
+            Group(stringResource(R.string.apps_section)) {
+                val count = preferences.offInApps.size
+                GroupItem(
+                    R.drawable.ic_apps, stringResource(R.string.apps_title),
+                    when {
+                        count == 0 -> stringResource(R.string.apps_none)
+                        !canWatch -> stringResource(R.string.apps_not_allowed)
+                        else -> pluralStringResource(R.plurals.apps_count, count, count)
+                    },
+                    Modifier.clickable(role = Role.Button, onClick = onChooseApps)
                 )
             }
 

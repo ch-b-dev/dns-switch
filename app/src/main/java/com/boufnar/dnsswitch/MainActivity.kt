@@ -7,12 +7,19 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +27,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.boufnar.dnsswitch.setup.ShizukuSetup
 import com.boufnar.dnsswitch.tile.DnsTileService
+import com.boufnar.dnsswitch.ui.AppsScreen
 import com.boufnar.dnsswitch.ui.DnsTheme
 import com.boufnar.dnsswitch.ui.HomeScreen
 import com.boufnar.dnsswitch.ui.SetupScreen
@@ -47,7 +55,29 @@ class MainActivity : ComponentActivity() {
             DnsTheme {
                 val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
                 val home by viewModel.home.collectAsStateWithLifecycle()
-                if (hasPermission) {
+                val canWatch by viewModel.canWatch.collectAsStateWithLifecycle()
+                var choosingApps by rememberSaveable { mutableStateOf(false) }
+                if (hasPermission && choosingApps) {
+                    val apps by viewModel.apps.collectAsStateWithLifecycle()
+                    LaunchedEffect(Unit) { viewModel.loadApps() }
+                    BackHandler { choosingApps = false }
+                    AppsScreen(
+                        apps = apps,
+                        chosen = home?.preferences?.offInApps.orEmpty(),
+                        canWatch = canWatch,
+                        messages = viewModel.messages,
+                        loadIcon = viewModel::loadIcon,
+                        onChoose = viewModel::setOffInApp,
+                        onAllow = { open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), R.string.cannot_open_settings) },
+                        onAppInfo = {
+                            open(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()),
+                                R.string.cannot_open_settings
+                            )
+                        },
+                        onBack = { choosingApps = false }
+                    )
+                } else if (hasPermission) {
                     home?.let { state ->
                         HomeScreen(
                             state = state,
@@ -57,6 +87,8 @@ class MainActivity : ComponentActivity() {
                             onSave = viewModel::saveCustom,
                             onDelete = viewModel::deleteCustom,
                             onCycleChange = viewModel::setCycleThroughAutomatic,
+                            canWatch = canWatch,
+                            onChooseApps = { choosingApps = true },
                             onSourceCode = { open(Intent(Intent.ACTION_VIEW, SOURCE_CODE.toUri())) },
                             onAddTile = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ::addTile else null
                         )
@@ -70,7 +102,7 @@ class MainActivity : ComponentActivity() {
                         granting = granting,
                         messages = viewModel.messages,
                         onGrant = viewModel::grantWithShizuku,
-                        onOpenShizuku = { viewModel.shizukuIntent()?.let(::open) },
+                        onOpenShizuku = { viewModel.shizukuIntent()?.let { open(it) } },
                         onGetShizuku = { open(Intent(Intent.ACTION_VIEW, ShizukuSetup.WEBSITE.toUri())) }
                     )
                 }
@@ -78,11 +110,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun open(intent: Intent) {
+    private fun open(intent: Intent, @StringRes error: Int = R.string.no_browser) {
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            viewModel.showMessage(R.string.no_browser)
+            viewModel.showMessage(error)
         }
     }
 

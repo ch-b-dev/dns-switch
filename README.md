@@ -17,6 +17,7 @@ No root, no VPN, no ads, no analytics. The app doesn't have the internet permiss
 - **An icon for each state:** a crossed-out shield for Off, an "A" for Automatic, a filled shield for On and a "!" when nothing answers. You can tell them apart on phones that show tiles without text.
 - **Locked phone:** the tile asks you to unlock before it changes anything.
 - **Providers:** Cloudflare, Google, Quad9 and AdGuard, plus your own hostnames.
+- **Off in chosen apps:** optionally, Private DNS switches off while a chosen app is open and back on when you leave it. Useful for games that give rewards for watching ads.
 - **Warning:** the app and the tile tell you when Private DNS is on but Android can't reach the internet through it.
 - **Automatic mode:** optionally, the tile can cycle through Off, Automatic and On.
 - **Light and dark themes**, with the same look as [Cactus](https://github.com/ch-b-dev/cactus).
@@ -57,6 +58,15 @@ If the command fails with a `SecurityException` on a Xiaomi, Redmi or POCO phone
 
 On Android 13 and later, tap **Add tile to Quick Settings** in the app. On older versions, open Quick Settings, tap the pencil and drag **Private DNS** into your tiles.
 
+## Switch off in chosen apps
+
+1. In DNS Switch, tap **Off in chosen apps** and choose the apps.
+2. Tap **Open accessibility settings** and allow DNS Switch there.
+
+If Android 13 or later says "Restricted setting", open the app info of DNS Switch, tap the three dots, choose **Allow restricted settings** and repeat step 2.
+
+Private DNS is one setting for the whole phone, so apps in the background use the same state while a chosen app is open. If you switch Private DNS with the tile inside a chosen app, your choice stays.
+
 ## If something doesn't work
 
 - **"No answer" or a "!" on the tile, or no internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
@@ -87,6 +97,7 @@ To sign a release build, create `AndroidKeys/dns-switch/keystore.properties` in 
 
 - `WRITE_SECURE_SETTINGS` changes the Private DNS setting. You give it in the one-time setup.
 - `ACCESS_NETWORK_STATE` tells the app whether the network works, for the warning. It doesn't give internet access.
+- The accessibility service is optional and off until you allow it. It only notices which app is open, for **Off in chosen apps**. It can't retrieve the content of the screen, and nothing about the apps you open is saved or sent.
 - `moe.shizuku.manager.permission.API_V23` comes with the Shizuku library and lets the app ask Shizuku for the permission above.
 
 ## How it works

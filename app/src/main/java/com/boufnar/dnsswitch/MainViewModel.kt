@@ -2,9 +2,12 @@ package com.boufnar.dnsswitch
 
 import android.app.Application
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.boufnar.dnsswitch.apps.InstalledApp
+import com.boufnar.dnsswitch.apps.InstalledApps
 import com.boufnar.dnsswitch.data.Preferences
 import com.boufnar.dnsswitch.data.Provider
 import com.boufnar.dnsswitch.dns.DnsMode
@@ -43,10 +46,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _granting = MutableStateFlow(false)
     val granting: StateFlow<Boolean> = _granting.asStateFlow()
 
+    private val installedApps = InstalledApps(application)
+
+    private val _apps = MutableStateFlow<List<InstalledApp>?>(null)
+    val apps: StateFlow<List<InstalledApp>?> = _apps.asStateFlow()
+
+    private val _canWatch = MutableStateFlow(installedApps.canWatch())
+    val canWatch: StateFlow<Boolean> = _canWatch.asStateFlow()
+
     private val _messages = Channel<Int>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
+    init {
+        // Whoever sees this app has left the chosen one, even if the accessibility service was stopped
+        app.scope.launch { app.endPause() }
+    }
+
+    fun loadApps() {
+        viewModelScope.launch { _apps.value = installedApps.list() }
+    }
+
+    suspend fun loadIcon(packageName: String, size: Int): Bitmap? = installedApps.icon(packageName, size)
+
+    fun setOffInApp(packageName: String, off: Boolean) {
+        viewModelScope.launch { app.store.setOffInApp(packageName, off) }
+    }
+
     fun checkPermission() {
+        _canWatch.value = installedApps.canWatch()
         _hasPermission.value = app.dns.hasPermission()
         if (!_hasPermission.value) _shizuku.value = app.shizuku.state()
     }

@@ -16,7 +16,11 @@ val BUILT_IN_PROVIDERS = listOf(
 data class Preferences(
     val customProviders: List<Provider> = emptyList(),
     val selectedId: String = BUILT_IN_PROVIDERS.first().id,
-    val cycleThroughAutomatic: Boolean = false
+    val cycleThroughAutomatic: Boolean = false,
+    /** Package names of the apps that Private DNS is switched off for. */
+    val offInApps: Set<String> = emptySet(),
+    /** The hostname to go back to, while Private DNS is off because of an app. */
+    val pausedHostname: String? = null
 ) {
     val providers: List<Provider> get() = BUILT_IN_PROVIDERS + customProviders
 

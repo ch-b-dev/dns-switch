@@ -39,6 +39,27 @@
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
 
+    <string name="apps_section">Apps</string>
+    <string name="apps_title">Off in chosen apps</string>
+    <string name="apps_none">Switch Private DNS off while an app is open, and back on when you leave it</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d app chosen</item>
+        <item quantity="other">%1$d apps chosen</item>
+    </plurals>
+    <string name="apps_not_allowed">Not working yet: tap to allow it</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_games">Games</string>
+    <string name="apps_other">Other apps</string>
+    <string name="apps_no_match">No app found</string>
+    <string name="back">Back</string>
+    <string name="watch_title">Allow DNS Switch to notice open apps</string>
+    <string name="watch_text">Android calls this an accessibility service. DNS Switch uses it only to notice which app is open. It doesn’t look at what is on the screen, and it saves and sends nothing about the apps you open.</string>
+    <string name="watch_restricted">If Android says “Restricted setting”, open App info, tap the three dots, choose “Allow restricted settings” and try again.</string>
+    <string name="watch_allow">Open accessibility settings</string>
+    <string name="watch_app_info">App info</string>
+    <string name="watch_description">Switches Private DNS off while an app you chose is open, and back on when you leave it. DNS Switch only notices which app is open. It doesn’t look at what is on the screen.</string>
+    <string name="cannot_open_settings">This phone can’t open that settings page</string>
+
     <string name="tile_section">Quick Settings tile</string>
     <string name="cycle_title">Include Automatic</string>
     <string name="cycle_on">A tap goes from Off to Automatic to On</string>

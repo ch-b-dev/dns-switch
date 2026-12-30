@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -21,7 +22,9 @@ class PreferenceStore(private val context: Context) {
         Preferences(
             customProviders = ProviderJson.decode(stored[CUSTOM]),
             selectedId = stored[SELECTED] ?: Preferences().selectedId,
-            cycleThroughAutomatic = stored[CYCLE] ?: false
+            cycleThroughAutomatic = stored[CYCLE] ?: false,
+            offInApps = stored[OFF_IN_APPS] ?: emptySet(),
+            pausedHostname = stored[PAUSED]
         )
     }
 
@@ -33,6 +36,18 @@ class PreferenceStore(private val context: Context) {
 
     suspend fun setCycleThroughAutomatic(enabled: Boolean) {
         context.dataStore.edit { it[CYCLE] = enabled }
+    }
+
+    suspend fun setOffInApp(packageName: String, off: Boolean) {
+        context.dataStore.edit { stored ->
+            val apps = stored[OFF_IN_APPS] ?: emptySet()
+            stored[OFF_IN_APPS] = if (off) apps + packageName else apps - packageName
+        }
+    }
+
+    /** Null means that no app is keeping Private DNS off. */
+    suspend fun setPausedHostname(hostname: String?) {
+        context.dataStore.edit { if (hostname == null) it.remove(PAUSED) else it[PAUSED] = hostname }
     }
 
     /** Adds [provider], or replaces the one with the same id. */
@@ -60,5 +75,7 @@ class PreferenceStore(private val context: Context) {
         val CUSTOM = stringPreferencesKey("custom_providers")
         val SELECTED = stringPreferencesKey("selected_provider")
         val CYCLE = booleanPreferencesKey("cycle_through_automatic")
+        val OFF_IN_APPS = stringSetPreferencesKey("off_in_apps")
+        val PAUSED = stringPreferencesKey("paused_hostname")
     }
 }
