@@ -5,4 +5,6 @@ interface IGrantService {
     void destroy() = 16777114;
 
     boolean grant(String packageName, int userId) = 1;
+
+    boolean allowRestricted(String packageName, int userId) = 2;
 }

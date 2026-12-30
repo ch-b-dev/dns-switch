@@ -19,7 +19,7 @@ enum class ShizukuState { NOT_INSTALLED, NOT_RUNNING, READY }
 
 enum class GrantResult { GRANTED, DENIED, FAILED }
 
-/** Gets the permission through the Shizuku app instead of a computer. Needed only once. */
+/** Gets permissions through the Shizuku app instead of a computer. Needed only once. */
 class ShizukuSetup(private val context: Context) {
     fun state(): ShizukuState = when {
         // Sui, the version for rooted phones, has no app of its own but answers all the same
@@ -30,11 +30,16 @@ class ShizukuSetup(private val context: Context) {
 
     fun launchIntent(): Intent? = context.packageManager.getLaunchIntentForPackage(PACKAGE)
 
-    suspend fun grant(): GrantResult = try {
+    suspend fun grant(): GrantResult = ask(IGrantService::grant)
+
+    /** Lets the user turn on the accessibility service, which Android blocks for apps installed from a file. */
+    suspend fun allowRestricted(): GrantResult = ask(IGrantService::allowRestricted)
+
+    private suspend fun ask(action: IGrantService.(String, Int) -> Boolean): GrantResult = try {
         when {
             !Shizuku.pingBinder() || Shizuku.isPreV11() -> GrantResult.FAILED
             !askPermission() -> GrantResult.DENIED
-            withTimeoutOrNull(TIMEOUT) { runService() } == true -> GrantResult.GRANTED
+            withTimeoutOrNull(TIMEOUT) { runService(action) } == true -> GrantResult.GRANTED
             else -> GrantResult.FAILED
         }
     } catch (_: RuntimeException) {
@@ -62,7 +67,7 @@ class ShizukuSetup(private val context: Context) {
         }
     }
 
-    private suspend fun runService(): Boolean {
+    private suspend fun runService(action: IGrantService.(String, Int) -> Boolean): Boolean {
         val service = CompletableDeferred<IBinder?>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder?) {
@@ -82,7 +87,7 @@ class ShizukuSetup(private val context: Context) {
         try {
             val binder = service.await()?.takeIf { it.pingBinder() } ?: return false
             return withContext(Dispatchers.IO) {
-                IGrantService.Stub.asInterface(binder).grant(context.packageName, Process.myUid() / UIDS_PER_USER)
+                IGrantService.Stub.asInterface(binder).action(context.packageName, Process.myUid() / UIDS_PER_USER)
             }
         } catch (_: RemoteException) {
             return false

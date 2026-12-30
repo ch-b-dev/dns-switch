@@ -64,7 +64,13 @@ On Android 13 and later, tap **Add tile to Quick Settings** in the app. On older
 1. In DNS Switch, tap **Off in chosen apps** and choose the apps.
 2. Tap **Open accessibility settings** and allow DNS Switch there.
 
-If Android 13 or later says "Restricted setting", open the app info of DNS Switch, tap the three dots, choose **Allow restricted settings** and repeat step 2.
+If Android 13 or later says "Restricted setting", open the app info of DNS Switch, tap the three dots, choose **Allow restricted settings** and repeat step 2. The three dots can be missing until Android has refused once. Some phones never show them. On those, start [Shizuku](https://shizuku.rikka.app/) and tap **Allow with Shizuku** in DNS Switch, or use a computer:
+
+```
+adb shell appops set com.boufnar.dnsswitch ACCESS_RESTRICTED_SETTINGS allow
+```
+
+Then repeat step 2.
 
 Private DNS is one setting for the whole phone, so apps in the background use the same state while a chosen app is open. If you switch Private DNS with the tile inside a chosen app, your choice stays.
 

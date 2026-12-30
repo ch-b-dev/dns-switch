@@ -80,7 +80,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun checkPermission() {
         _canWatch.value = installedApps.canWatch()
         _hasPermission.value = app.dns.hasPermission()
-        if (!_hasPermission.value) _shizuku.value = app.shizuku.state()
+        if (!_hasPermission.value || !_canWatch.value) _shizuku.value = app.shizuku.state()
     }
 
     fun shizukuIntent(): Intent? = app.shizuku.launchIntent()
@@ -95,6 +95,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!hasPermission.value) {
                 showMessage(if (result == GrantResult.DENIED) R.string.shizuku_denied else R.string.shizuku_failed)
             }
+        }
+    }
+
+    fun allowRestrictedWithShizuku() {
+        if (_granting.value) return
+        _granting.value = true
+        viewModelScope.launch {
+            val result = app.shizuku.allowRestricted()
+            _granting.value = false
+            showMessage(
+                when (result) {
+                    GrantResult.GRANTED -> R.string.watch_restricted_done
+                    GrantResult.DENIED -> R.string.shizuku_denied
+                    GrantResult.FAILED -> R.string.watch_restricted_failed
+                }
+            )
         }
     }
 

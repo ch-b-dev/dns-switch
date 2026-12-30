@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boufnar.dnsswitch.R
 import com.boufnar.dnsswitch.apps.InstalledApp
+import com.boufnar.dnsswitch.setup.ShizukuState
 import kotlinx.coroutines.flow.Flow
 
 /** [apps] is null while the list is loading. */
@@ -62,11 +63,16 @@ fun AppsScreen(
     apps: List<InstalledApp>?,
     chosen: Set<String>,
     canWatch: Boolean,
+    shizuku: ShizukuState,
+    granting: Boolean,
     messages: Flow<Int>,
     loadIcon: suspend (packageName: String, size: Int) -> Bitmap?,
     onChoose: (packageName: String, chosen: Boolean) -> Unit,
     onAllow: () -> Unit,
     onAppInfo: () -> Unit,
+    onAllowRestricted: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onGetShizuku: () -> Unit,
     onBack: () -> Unit
 ) {
     var search by rememberSaveable { mutableStateOf("") }
@@ -91,7 +97,9 @@ fun AppsScreen(
                 )
             }
             LazyColumn(Modifier.fillMaxSize()) {
-                if (!canWatch) item(key = "allow") { AllowCard(onAllow, onAppInfo) }
+                if (!canWatch) item(key = "allow") {
+                    AllowCard(shizuku, granting, onAllow, onAppInfo, onAllowRestricted, onOpenShizuku, onGetShizuku)
+                }
                 item(key = "search") {
                     OutlinedTextField(
                         value = search,
@@ -159,7 +167,15 @@ private fun AppRow(
 
 /** Says what the permission is for before Android shows its own warning. */
 @Composable
-private fun AllowCard(onAllow: () -> Unit, onAppInfo: () -> Unit) {
+private fun AllowCard(
+    shizuku: ShizukuState,
+    granting: Boolean,
+    onAllow: () -> Unit,
+    onAppInfo: () -> Unit,
+    onAllowRestricted: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onGetShizuku: () -> Unit
+) {
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(24.dp),
@@ -173,6 +189,14 @@ private fun AllowCard(onAllow: () -> Unit, onAppInfo: () -> Unit) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 Text(stringResource(R.string.watch_restricted), style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = onAppInfo) { Text(stringResource(R.string.watch_app_info)) }
+                Text(stringResource(R.string.watch_no_dots), style = MaterialTheme.typography.bodyMedium)
+                when (shizuku) {
+                    ShizukuState.READY -> TextButton(onAllowRestricted, enabled = !granting) {
+                        Text(stringResource(R.string.shizuku_allow))
+                    }
+                    ShizukuState.NOT_RUNNING -> TextButton(onOpenShizuku) { Text(stringResource(R.string.shizuku_open)) }
+                    ShizukuState.NOT_INSTALLED -> TextButton(onGetShizuku) { Text(stringResource(R.string.shizuku_get)) }
+                }
             }
         }
     }

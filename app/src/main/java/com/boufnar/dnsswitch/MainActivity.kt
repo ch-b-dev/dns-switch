@@ -59,12 +59,16 @@ class MainActivity : ComponentActivity() {
                 var choosingApps by rememberSaveable { mutableStateOf(false) }
                 if (hasPermission && choosingApps) {
                     val apps by viewModel.apps.collectAsStateWithLifecycle()
+                    val shizuku by viewModel.shizuku.collectAsStateWithLifecycle()
+                    val granting by viewModel.granting.collectAsStateWithLifecycle()
                     LaunchedEffect(Unit) { viewModel.loadApps() }
                     BackHandler { choosingApps = false }
                     AppsScreen(
                         apps = apps,
                         chosen = home?.preferences?.offInApps.orEmpty(),
                         canWatch = canWatch,
+                        shizuku = shizuku,
+                        granting = granting,
                         messages = viewModel.messages,
                         loadIcon = viewModel::loadIcon,
                         onChoose = viewModel::setOffInApp,
@@ -75,6 +79,9 @@ class MainActivity : ComponentActivity() {
                                 R.string.cannot_open_settings
                             )
                         },
+                        onAllowRestricted = viewModel::allowRestrictedWithShizuku,
+                        onOpenShizuku = ::openShizuku,
+                        onGetShizuku = ::getShizuku,
                         onBack = { choosingApps = false }
                     )
                 } else if (hasPermission) {
@@ -106,13 +113,19 @@ class MainActivity : ComponentActivity() {
                         granting = granting,
                         messages = viewModel.messages,
                         onGrant = viewModel::grantWithShizuku,
-                        onOpenShizuku = { viewModel.shizukuIntent()?.let { open(it) } },
-                        onGetShizuku = { open(Intent(Intent.ACTION_VIEW, ShizukuSetup.WEBSITE.toUri())) }
+                        onOpenShizuku = ::openShizuku,
+                        onGetShizuku = ::getShizuku
                     )
                 }
             }
         }
     }
+
+    private fun openShizuku() {
+        viewModel.shizukuIntent()?.let { open(it) }
+    }
+
+    private fun getShizuku() = open(Intent(Intent.ACTION_VIEW, ShizukuSetup.WEBSITE.toUri()))
 
     private fun open(intent: Intent, @StringRes error: Int = R.string.no_browser) {
         try {

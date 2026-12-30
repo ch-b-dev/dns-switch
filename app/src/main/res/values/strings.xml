@@ -69,7 +69,10 @@
     <string name="back">Back</string>
     <string name="watch_title">Allow DNS Switch to notice open apps</string>
     <string name="watch_text">Android calls this an accessibility service. DNS Switch uses it only to notice which app is open. It doesn’t look at what is on the screen, and it saves and sends nothing about the apps you open.</string>
-    <string name="watch_restricted">If Android says “Restricted setting”, open App info, tap the three dots, choose “Allow restricted settings” and try again.</string>
+    <string name="watch_restricted">If Android says “Restricted setting”, open App info, tap the three dots, choose “Allow restricted settings” and try again. The three dots can be missing until Android has refused once.</string>
+    <string name="watch_no_dots">Still no three dots? The free app Shizuku can allow it instead. Start Shizuku, then come back here.</string>
+    <string name="watch_restricted_done">Allowed. Now turn on DNS Switch in the accessibility settings.</string>
+    <string name="watch_restricted_failed">Shizuku couldn’t allow it. Restart Shizuku and try again.</string>
     <string name="watch_allow">Open accessibility settings</string>
     <string name="watch_app_info">App info</string>
     <string name="watch_description">Switches Private DNS off while an app you chose is open, and back on when you leave it. DNS Switch only notices which app is open. It doesn’t look at what is on the screen.</string>
