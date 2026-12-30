@@ -14,11 +14,12 @@ No root, no VPN, no ads, no analytics. The app doesn't have the internet permiss
 ## Features
 
 - **Quick Settings tile:** tap to switch between Off and On, long press to open the app. The tile shows the current provider and follows changes made in the system settings.
+- **An icon for each state:** a crossed-out shield for Off, an "A" for Automatic, a filled shield for On and a "!" when nothing answers. You can tell them apart on phones that show tiles without text.
 - **Locked phone:** the tile asks you to unlock before it changes anything.
 - **Providers:** Cloudflare, Google, Quad9 and AdGuard, plus your own hostnames.
 - **Warning:** the app and the tile tell you when Private DNS is on but Android can't reach the internet through it.
 - **Automatic mode:** optionally, the tile can cycle through Off, Automatic and On.
-- **Light and dark themes**, with your wallpaper colours on Android 12 and later.
+- **Light and dark themes**, with the same look as [Cactus](https://github.com/ch-b-dev/cactus).
 
 Requires Android 9 or later.
 
@@ -58,7 +59,7 @@ On Android 13 and later, tap **Add tile to Quick Settings** in the app. On older
 
 ## If something doesn't work
 
-- **"No answer" on the tile, or no internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
+- **"No answer" or a "!" on the tile, or no internet after switching on:** Android stops resolving names when it can't reach the chosen provider, for example on a network that blocks it or with a mistyped hostname. Switch off or choose another provider.
 - **"Android refused the change":** Private DNS may be locked by a work profile or device administrator.
 - **The tile says "Setup needed":** the permission is missing. Tap the tile to open the setup screen.
 

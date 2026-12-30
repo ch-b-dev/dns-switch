@@ -1,6 +1,9 @@
 package com.boufnar.dnsswitch.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,13 +14,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -40,15 +43,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.boufnar.dnsswitch.BuildConfig
 import com.boufnar.dnsswitch.HomeState
 import com.boufnar.dnsswitch.R
 import com.boufnar.dnsswitch.data.Provider
 import com.boufnar.dnsswitch.dns.DnsMode
+import com.boufnar.dnsswitch.tile.tileIcon
 import kotlinx.coroutines.flow.Flow
 
 /** Marks the editor as open for a new provider. Real ids are never empty. */
@@ -82,17 +87,15 @@ fun HomeScreen(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(insets)
-                .padding(horizontal = 16.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(bottom = 24.dp)
         ) {
+            TopBar(stringResource(R.string.app_name))
             StatusCard(state, onSwitch)
             if (state.noAnswer) NoAnswerCard(preferences.nameFor(state.dns?.hostname).orEmpty())
 
-            SectionTitle(stringResource(R.string.providers))
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+            Group(stringResource(R.string.providers)) {
                 Column(Modifier.selectableGroup()) {
-                    preferences.providers.forEachIndexed { index, provider ->
-                        if (index > 0) HorizontalDivider(Modifier.padding(start = 56.dp))
+                    preferences.providers.forEach { provider ->
                         ProviderRow(
                             provider = provider,
                             selected = provider.id == preferences.selected.id,
@@ -102,45 +105,51 @@ fun HomeScreen(
                         )
                     }
                 }
-            }
-            OutlinedButton(onClick = { editingId = NEW_PROVIDER }, modifier = Modifier.fillMaxWidth()) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
-                Text(stringResource(R.string.add_custom), Modifier.padding(start = 8.dp))
-            }
-
-            SectionTitle(stringResource(R.string.tile_section))
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
-                Row(
-                    modifier = Modifier
-                        .toggleable(preferences.cycleThroughAutomatic, role = Role.Switch, onValueChange = onCycleChange)
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                        Text(stringResource(R.string.cycle_title), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(if (preferences.cycleThroughAutomatic) R.string.cycle_on else R.string.cycle_off),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(checked = preferences.cycleThroughAutomatic, onCheckedChange = null)
-                }
-            }
-            if (onAddTile != null) {
-                OutlinedButton(onClick = onAddTile, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.add_tile))
-                }
-            } else {
-                Text(
-                    stringResource(R.string.add_tile_manually),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                GroupItem(
+                    R.drawable.ic_add, stringResource(R.string.add_custom), null,
+                    Modifier.clickable(role = Role.Button) { editingId = NEW_PROVIDER }
                 )
             }
-            TextButton(onClick = onSourceCode, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(stringResource(R.string.made_by, AUTHOR))
+
+            Group(stringResource(R.string.tile_section)) {
+                GroupItem(
+                    R.drawable.ic_tile_automatic, stringResource(R.string.cycle_title),
+                    stringResource(if (preferences.cycleThroughAutomatic) R.string.cycle_on else R.string.cycle_off),
+                    Modifier.toggleable(preferences.cycleThroughAutomatic, role = Role.Switch, onValueChange = onCycleChange)
+                ) { Switch(checked = preferences.cycleThroughAutomatic, onCheckedChange = null) }
+                if (onAddTile != null) {
+                    GroupItem(
+                        R.drawable.ic_add_tile, stringResource(R.string.add_tile), null,
+                        Modifier.clickable(role = Role.Button, onClick = onAddTile)
+                    )
+                } else {
+                    GroupItem(R.drawable.ic_add_tile, stringResource(R.string.add_tile), stringResource(R.string.add_tile_manually))
+                }
+            }
+
+            Group(stringResource(R.string.about)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppIcon(72.dp)
+                    Column {
+                        Text(
+                            stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold
+                        )
+                        Text(stringResource(R.string.made_by, AUTHOR), fontWeight = FontWeight.Medium)
+                        Text(
+                            stringResource(R.string.version, BuildConfig.VERSION_NAME),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+                GroupItem(
+                    R.drawable.ic_open, stringResource(R.string.source_code), "github.com/$AUTHOR/dns-switch",
+                    Modifier.clickable(role = Role.Button, onClick = onSourceCode)
+                )
             }
         }
     }
@@ -186,15 +195,27 @@ private fun StatusCard(state: HomeState, onSwitch: (Boolean) -> Unit) {
     Surface(
         color = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
         contentColor = if (on) colors.onPrimaryContainer else colors.onSurface,
-        shape = MaterialTheme.shapes.extraLarge
+        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier.padding(horizontal = 12.dp)
     ) {
         Row(
             modifier = Modifier
                 .toggleable(on, role = Role.Switch, onValueChange = onSwitch)
-                .padding(24.dp),
+                .padding(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            // The same icon as on the tile
+            Box(
+                Modifier.size(56.dp).background(if (on) colors.primary else colors.surfaceContainerHighest, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(tileIcon(state.dns?.mode, state.noAnswer)), null, Modifier.size(30.dp),
+                    tint = if (on) colors.onPrimary else colors.onSurface
+                )
+            }
+            Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.tile_label), style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(
@@ -205,7 +226,8 @@ private fun StatusCard(state: HomeState, onSwitch: (Boolean) -> Unit) {
                             null -> R.string.status_unknown
                         }
                     ),
-                    style = MaterialTheme.typography.displaySmall
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     when (state.dns?.mode) {
@@ -226,24 +248,14 @@ private fun StatusCard(state: HomeState, onSwitch: (Boolean) -> Unit) {
 private fun NoAnswerCard(provider: String) {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.no_answer_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.no_answer_text, provider), style = MaterialTheme.typography.bodyMedium)
         }
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 12.dp).semantics { heading() }
-    )
 }
 
 @Composable
@@ -267,6 +279,7 @@ private fun ProviderRow(
             Text(
                 provider.name,
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

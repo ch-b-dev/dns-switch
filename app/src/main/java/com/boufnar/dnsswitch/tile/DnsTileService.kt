@@ -3,6 +3,7 @@ package com.boufnar.dnsswitch.tile
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -84,6 +85,8 @@ class DnsTileService : TileService() {
             else -> preferences.nameFor(state.hostname) ?: getString(R.string.status_on)
         }
         val on = state?.mode == DnsMode.ON
+        val icon = if (app.dns.hasPermission()) tileIcon(state?.mode, noAnswer) else R.drawable.ic_tile_no_answer
+        tile.icon = Icon.createWithResource(this, icon)
         tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.label = getString(R.string.tile_label)
