@@ -125,4 +125,4 @@ The app reads and writes two Android settings, `private_dns_mode` (`off`, `oppor
 
 ## Author
 
-Made by [ch-b-dev](https://github.com/ch-b-dev).
+Made by [ch-b_dev](https://github.com/ch-b-dev).

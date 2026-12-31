@@ -61,7 +61,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Marks the editor as open for a new provider. Real ids are never empty. */
 private const val NEW_PROVIDER = ""
-private const val AUTHOR = "ch-b-dev"
+private const val AUTHOR = "ch-b_dev"
 
 @Composable
 fun HomeScreen(
@@ -194,7 +194,7 @@ fun HomeScreen(
                     }
                 }
                 GroupItem(
-                    R.drawable.ic_open, stringResource(R.string.source_code), "github.com/$AUTHOR/dns-switch",
+                    R.drawable.ic_open, stringResource(R.string.source_code), "github.com/ch-b-dev/dns-switch",
                     Modifier.clickable(role = Role.Button, onClick = onSourceCode)
                 )
             }
